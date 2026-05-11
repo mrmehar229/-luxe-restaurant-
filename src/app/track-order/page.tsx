@@ -224,9 +224,7 @@ function TrackOrderContent() {
                   <div>
                     <p className="text-white font-body font-semibold text-sm">Need help?</p>
                     <p className="text-white/40 text-xs font-body">Contact us via WhatsApp</p>
-                  </div>
-
-                  href={`https://wa.me/${(process.env.NEXT_PUBLIC_RESTAURANT_WHATSAPP ?? '').replace(/[^\d]/g, '')}?text=Hi, I need help with order ${order.order_number}`}
+                  </div>                  <a href={`https://wa.me/${(process.env.NEXT_PUBLIC_RESTAURANT_WHATSAPP ?? '').replace(/[^\d]/g, '')}?text=Hi, I need help with order ${order.order_number}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-4 py-2 bg-[#25D366]/10 border border-[#25D366]/20 rounded-xl text-[#25D366] text-sm font-body hover:bg-[#25D366]/20 transition-all"
