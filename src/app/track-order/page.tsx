@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
@@ -21,7 +22,7 @@ const STEP_ICONS = {
   cancelled: Package,
 };
 
-export default function TrackOrderPage() {
+function TrackOrderContent() {
   const searchParams = useSearchParams();
   const [orderNumber, setOrderNumber] = useState(searchParams.get('order') ?? '');
   const [searchInput, setSearchInput] = useState(searchParams.get('order') ?? '');
@@ -53,7 +54,6 @@ export default function TrackOrderPage() {
     }
   };
 
-  // Real-time updates
   useEffect(() => {
     if (!order?.id) return;
     const channel = supabase
@@ -88,14 +88,12 @@ export default function TrackOrderPage() {
       <div className="container-custom py-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl mx-auto">
 
-          {/* Header */}
           <div className="text-center mb-10">
             <p className="text-brand-400 text-sm font-semibold uppercase tracking-widest font-body mb-3">Live Updates</p>
             <h1 className="font-display text-4xl md:text-5xl font-bold text-white mb-3">Track Your Order</h1>
             <p className="text-white/50 font-body">Enter your order number to see real-time status</p>
           </div>
 
-          {/* Search */}
           <form onSubmit={handleSearch} className="flex gap-3 mb-10">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
@@ -122,7 +120,6 @@ export default function TrackOrderPage() {
             {order && (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} key={order.id} className="space-y-5">
 
-                {/* Status card */}
                 <div className="card-glass">
                   <div className="flex items-start justify-between mb-6">
                     <div>
@@ -136,7 +133,6 @@ export default function TrackOrderPage() {
                     </div>
                   </div>
 
-                  {/* Progress bar */}
                   {order.status !== 'cancelled' && (
                     <div className="mb-6">
                       <div className="flex justify-between mb-3">
@@ -156,15 +152,10 @@ export default function TrackOrderPage() {
                               >
                                 <Icon className={cn('w-4 h-4', done ? 'text-white' : 'text-white/20')} />
                               </motion.div>
-                              {/* Connector */}
-                              {i < STATUS_STEPS.length - 1 && (
-                                <div className="absolute" />
-                              )}
                             </div>
                           );
                         })}
                       </div>
-                      {/* Progress line */}
                       <div className="relative h-1 bg-white/[0.06] rounded-full mt-2 mb-4">
                         <motion.div
                           className="absolute inset-y-0 left-0 brand-gradient rounded-full"
@@ -176,7 +167,6 @@ export default function TrackOrderPage() {
                     </div>
                   )}
 
-                  {/* ETA */}
                   {!['delivered', 'cancelled'].includes(order.status) && (
                     <div className="glass rounded-xl p-4 flex items-center gap-3">
                       <Clock className="w-5 h-5 text-brand-400 shrink-0" />
@@ -188,7 +178,6 @@ export default function TrackOrderPage() {
                   )}
                 </div>
 
-                {/* Order items */}
                 <div className="card-glass">
                   <h3 className="font-display text-lg font-bold text-white mb-4">Your Items</h3>
                   <div className="space-y-3">
@@ -215,7 +204,6 @@ export default function TrackOrderPage() {
                   </div>
                 </div>
 
-                {/* Delivery info */}
                 <div className="card-glass">
                   <h3 className="font-display text-lg font-bold text-white mb-4">Delivery Info</h3>
                   <div className="space-y-3">
@@ -232,26 +220,33 @@ export default function TrackOrderPage() {
                   </div>
                 </div>
 
-                {/* Support */}
                 <div className="glass rounded-xl p-4 flex items-center justify-between">
                   <div>
                     <p className="text-white font-body font-semibold text-sm">Need help?</p>
                     <p className="text-white/40 text-xs font-body">Contact us via WhatsApp</p>
                   </div>
-                  <a
-                    href={`https://wa.me/${(process.env.NEXT_PUBLIC_RESTAURANT_WHATSAPP ?? '').replace(/[^\d]/g, '')}?text=Hi, I need help with order ${order.order_number}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2 bg-[#25D366]/10 border border-[#25D366]/20 rounded-xl text-[#25D366] text-sm font-body hover:bg-[#25D366]/20 transition-all"
+
+                  href={`https://wa.me/${(process.env.NEXT_PUBLIC_RESTAURANT_WHATSAPP ?? '').replace(/[^\d]/g, '')}?text=Hi, I need help with order ${order.order_number}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 bg-[#25D366]/10 border border-[#25D366]/20 rounded-xl text-[#25D366] text-sm font-body hover:bg-[#25D366]/20 transition-all"
                   >
-                    <MessageCircle className="w-4 h-4" /> WhatsApp
-                  </a>
-                </div>
+                  <MessageCircle className="w-4 h-4" /> WhatsApp
+                </a>
+              </div>
               </motion.div>
             )}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-    </div>
+      </AnimatePresence>
+    </motion.div>
+      </div >
+    </div >
+  );
+}
+
+export default function TrackOrderPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-white">Loading...</div>}>
+      <TrackOrderContent />
+    </Suspense>
   );
 }
