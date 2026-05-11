@@ -3,7 +3,7 @@ import { createAdminClient, createServerSupabaseClient } from '@/lib/supabase/se
 
 export async function GET(req: NextRequest) {
   try {
-    const supabase = createServerSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const sp = req.nextUrl.searchParams;
     const category = sp.get('category');
     const featured = sp.get('featured');
