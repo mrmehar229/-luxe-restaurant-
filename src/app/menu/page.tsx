@@ -12,7 +12,7 @@ import { formatCurrency, cn, debounce } from '@/lib/utils';
 import type { Product, Category } from '@/types';
 
 // Mock data — replace with Supabase fetch
-const MOCK_CATEGORIES: Category[] = [
+const MOCK_CATEGORIES = [
   { id: '1', name: 'All', slug: 'all', emoji: '🍽️', sort_order: 0, is_active: true, created_at: '', updated_at: '' },
   { id: '2', name: 'Starters', slug: 'starters', emoji: '🥗', sort_order: 1, is_active: true, created_at: '', updated_at: '' },
   { id: '3', name: 'Signature Mains', slug: 'signature-mains', emoji: '🍽️', sort_order: 2, is_active: true, created_at: '', updated_at: '' },
