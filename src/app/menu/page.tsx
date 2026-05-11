@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { Suspense } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,7 +9,7 @@ import { Search, SlidersHorizontal, Star, Clock, Flame, Leaf, X, Plus, ChevronDo
 import { useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useCartStore } from '@/store/cart';
-import { formatCurrency, cn, debounce } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import type { Product, Category } from '@/types';
 
 // Mock data — replace with Supabase fetch
@@ -37,14 +38,14 @@ const MOCK_PRODUCTS: Partial<Product>[] = [
 type SortOption = 'popular' | 'newest' | 'price_asc' | 'price_desc' | 'rating';
 type DietFilter = 'all' | 'vegetarian' | 'spicy';
 
-export default function MenuPage() {
+function MenuContent() {
   const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState(searchParams.get('category') ?? 'all');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<SortOption>('popular');
   const [dietFilter, setDietFilter] = useState<DietFilter>('all');
   const [showFilters, setShowFilters] = useState(false);
-  const [products, setProducts] = useState(MOCK_PRODUCTS);
+  const [products] = useState(MOCK_PRODUCTS);
 
   const { addItem } = useCartStore();
 
@@ -284,5 +285,13 @@ function MenuProductCard({ product, onAdd }: { product: Partial<Product>; onAdd:
         </div>
       </div>
     </div>
+  );
+}
+
+export default function MenuPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-white">Loading...</div>}>
+      <MenuContent />
+    </Suspense>
   );
 }
