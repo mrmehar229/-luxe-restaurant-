@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
 
     if (!code) return NextResponse.json({ error: 'Code is required' }, { status: 400 });
 
-    const supabase = createServerSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const { data: offer, error } = await supabase
       .from('offers')
       .select('*')
